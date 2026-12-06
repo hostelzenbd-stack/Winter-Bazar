@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Winter apparel or accessory product sold on Nibas Winter Fashion.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "gender": { "type": "string", "enum": ["men", "women", "unisex", "kids"] },
+        "category": {
+          "type": "string",
+          "enum": [
+            "mens-jackets",
+            "womens-coats",
+            "hoodies",
+            "sweaters",
+            "shawls",
+            "caps-scarves",
+            "gloves-socks",
+            "thermals",
+            "kids-winter",
+            "winter-boots",
+            "combos"
+          ]
+        },
+        "categoryLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "brand": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "price": { "type": "number" },
+        "costPrice": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "image": { "type": "string", "maxLength": 500 },
+        "badgeText": { "type": "string", "maxLength": 40 },
+        "discountBadge": { "type": "string", "maxLength": 20 },
+        "savePercent": { "type": "number" },
+        "isCombo": { "type": "boolean" },
+        "sizes": { "type": "array" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "fabric": { "type": "string", "maxLength": 200 },
+        "stock": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "gender", "category", "categoryLabel", "brand", "price", "stock", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer Cash-on-Delivery order with PII restricted to owner and admins.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "city": { "type": "string", "enum": ["Dhaka", "Outside Dhaka"] },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "total": { "type": "number" },
+        "productCost": { "type": "number" },
+        "returnCost": { "type": "number" },
+        "returnReason": { "type": "string", "maxLength": 200 },
+        "itemCount": { "type": "number" },
+        "itemsSummary": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Packing", "On the Way", "Delivered", "Returned", "Denied"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "customerName", "phone", "address", "city", "subtotal", "deliveryFee", "total", "itemCount", "itemsSummary", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin member with panel management privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["super_admin", "manager"] },
+        "addedBy": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "addedBy", "createdAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Cloudinary uploaded product photo metadata stored for admin selection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "secureUrl": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "publicId": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "format": { "type": "string", "maxLength": 20 },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "bytes": { "type": "number" },
+        "uploadedBy": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "secureUrl", "publicId", "fileName", "uploadedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public winter product catalog managed by verified store admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII; strictly restricted to order owner and admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role registry; writable only by existing verified admins."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Cloudinary uploaded media metadata managed by verified store admins."
+    }
+  }
+}

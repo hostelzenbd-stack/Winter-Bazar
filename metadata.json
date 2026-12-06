@@ -1,0 +1,6 @@
+{
+  "name": "Winter Bazar",
+  "description": "Winter Bazar — Men's & Women's Winter Apparel, Jackets, Sweaters, Hoodies, Shawls & Accessories Storefront.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
